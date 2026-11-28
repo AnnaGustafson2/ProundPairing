@@ -925,7 +925,7 @@ function createPairingCharts(data, attendanceData) {
         ),
       )
       .attr("r", R)
-      .attr("fill", (d) => (highlightedNames.has(d.name) ? "#F39C35" : "#4F83CC"))
+      .attr("fill", "#4F83CC")
       .attr("stroke", "#fff")
       .attr("stroke-width", 1.5)
       .style("cursor", "pointer")
