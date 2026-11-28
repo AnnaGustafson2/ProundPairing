@@ -7,6 +7,7 @@ const termKey = (t) => {
   const [season, year] = t.split(" ");
   return (+year || 2026) * 3 + (SEASON_ORDER[season] ?? 0);
 };
+const yearsLabel = (n) => (n == null ? "?" : `${n} ${n === 1 ? "year" : "years"}`);
 
 /* =====================================================================
    Shared tooltip used by every visualization
@@ -148,7 +149,6 @@ const COLOR_OPTIONS = {
     },
   },
   experience: { label: "Experience", get: (d) => d.status || d.experience_level || "Unknown" },
-  gender: { label: "Gender", get: (d) => d.gender || "Unknown" },
 };
 
 /* =====================================================================
@@ -180,9 +180,9 @@ async function createAttendanceChart({
   }
 
   const total = rows.length ? rows[0][totalKey] || rows[0].total_sessions || rows[0].total_tournaments || 0 : 0;
-  const margin = { top: 20, right: 30, bottom: 36, left: 150 };
-  const width = 900;
-  const height = rows.length * 22 + margin.top + margin.bottom;
+  const margin = { top: 20, right: 20, bottom: 36, left: 115 };
+  const width = 600;
+  const height = rows.length * 18 + margin.top + margin.bottom;
   let colorBy = prefix === "tournament-attendance" ? "tournaments" : "attendance";
     // Pull both counts onto every row so the color options work on either chart
   const [practiceRows, tourneyRows] = await Promise.all([
@@ -249,7 +249,7 @@ async function createAttendanceChart({
     .attr("x", width - margin.right)
     .attr("y", height - 4)
     .attr("text-anchor", "end")
-    .attr("font-size", 12)
+    .attr("font-size", 11)
     .text(`${noun[0].toUpperCase() + noun.slice(1)} attended (out of ${total})`);
 
   function recolor() {
@@ -360,8 +360,7 @@ async function createComparisonChart() {
 
   const margin = { top: 20, right: 30, bottom: 36, left: 150 };
   const width = 900;
-  const height = rows.length * 22 + margin.top + margin.bottom;
-
+  const height = rows.length * 16 + margin.top + margin.bottom;
   const svg = d3
     .select("#comparison-vis")
     .append("svg")
@@ -845,8 +844,12 @@ const highlightedNames = new Set([
 ]);
 
 function createPairingCharts(data, attendanceData) {
-  const width = 1200;
-  const height = 700;
+  // Sized for a half-width column, so text and dots render near 1:1
+  const width = 620;
+  const height = 520;
+  const m = { top: 30, right: 30, bottom: 55, left: 60 };
+  const JITTER_RANGE = 24;
+  const R = 7;
 
   if (!data || !data.nodes) return;
 
@@ -854,7 +857,6 @@ function createPairingCharts(data, attendanceData) {
   const counts = new Map(data.nodes.map((d) => [d.name, { pairings: 0 }]));
   const nodesByName = new Map(data.nodes.map((d) => [d.name, d]));
 
-  // Get practice attendance directly from the attendance data.
   const attendanceByName = new Map(
     (attendanceData || []).map((d) => [d.name, d.attended]),
   );
@@ -862,7 +864,6 @@ function createPairingCharts(data, attendanceData) {
   (data.links || []).forEach((link) => {
     const source = nodesByName.get(link.source);
     const target = nodesByName.get(link.target);
-
     if (!source || !target) return;
 
     // Count only novice-varsity pairings.
@@ -881,7 +882,6 @@ function createPairingCharts(data, attendanceData) {
       .map((d) => {
         const stats = counts.get(d.name) || { pairings: 0 };
         const attended = attendanceByName.get(d.name) || 0;
-
         return {
           ...d,
           pairings: stats.pairings,
@@ -895,17 +895,17 @@ function createPairingCharts(data, attendanceData) {
       .attr("viewBox", [0, 0, width, height])
       .style("width", "100%")
       .style("height", "auto");
+
     const x = d3
       .scaleLinear()
       .domain([0, d3.max(people, (d) => d.ratio) || 1])
-      .range([80, width - 80]);
+      .range([m.left, width - m.right]);
 
+    // More practices = higher on the chart (0 at the bottom)
     const y = d3
       .scaleLinear()
-      .domain([d3.max(people, (d) => d.attended) || 1, 0])
-      .range([height - 60, 60]);
-
-    const JITTER_RANGE = 50;
+      .domain([0, d3.max(people, (d) => d.attended) || 1])
+      .range([height - m.bottom, m.top]);
 
     svg
       .append("g")
@@ -914,34 +914,24 @@ function createPairingCharts(data, attendanceData) {
       .join("circle")
       .attr("cx", (d) =>
         Math.max(
-          80 + 5,
-          Math.min(
-            width - 80 - 5,
-            x(d.ratio) + (Math.random() - 0.5) * JITTER_RANGE,
-          ),
+          m.left + R,
+          Math.min(width - m.right - R, x(d.ratio) + (Math.random() - 0.5) * JITTER_RANGE),
         ),
       )
       .attr("cy", (d) =>
         Math.max(
-          60 + 5,
-          Math.min(
-            height - 60 - 5,
-            y(d.attended) + (Math.random() - 0.5) * JITTER_RANGE,
-          ),
+          m.top + R,
+          Math.min(height - m.bottom - R, y(d.attended) + (Math.random() - 0.5) * JITTER_RANGE),
         ),
       )
-      .attr("r", 8)
-      .attr("fill", (d) =>
-        highlightedNames.has(d.name) ? "#F39C35" : "#4F83CC",
-      )
+      .attr("r", R)
+      .attr("fill", (d) => (highlightedNames.has(d.name) ? "#F39C35" : "#4F83CC"))
       .attr("stroke", "#fff")
       .attr("stroke-width", 1.5)
-            .attr("stroke-width", 1.5)
       .style("cursor", "pointer")
       .call((sel) =>
         tip.attach(sel, (d) => [
           d.name,
-          d.gender ? `Gender: ${d.gender}` : null,
           `Cross-level pairings: ${d.pairings}`,
           `Practices attended: ${d.attended}`,
           `Pairings per practice: ${d.ratio.toFixed(2)}`,
@@ -950,27 +940,31 @@ function createPairingCharts(data, attendanceData) {
 
     svg
       .append("g")
-      .attr("transform", `translate(0, ${height - 60})`)
-      .call(d3.axisBottom(x));
+      .attr("transform", `translate(0, ${height - m.bottom})`)
+      .call(d3.axisBottom(x).ticks(6))
+      .attr("font-size", 12);
 
     svg
       .append("g")
-      .attr("transform", "translate(80, 0)")
-      .call(d3.axisLeft(y).ticks(10).tickFormat(d3.format("d")));
+      .attr("transform", `translate(${m.left}, 0)`)
+      .call(d3.axisLeft(y).ticks(10).tickFormat(d3.format("d")))
+      .attr("font-size", 12);
 
     svg
       .append("text")
-      .attr("x", width / 2)
-      .attr("y", height - 15)
+      .attr("x", (m.left + width - m.right) / 2)
+      .attr("y", height - 12)
       .attr("text-anchor", "middle")
+      .attr("font-size", 13)
       .text("Cross-level Pairings per Practice");
 
     svg
       .append("text")
       .attr("transform", "rotate(-90)")
-      .attr("x", -height / 2)
-      .attr("y", 25)
+      .attr("x", -(m.top + height - m.bottom) / 2)
+      .attr("y", 16)
       .attr("text-anchor", "middle")
+      .attr("font-size", 13)
       .text("Number of Practices Attended");
   }
 
@@ -1088,4 +1082,36 @@ if (tournament_attendance_btn) {
   tournament_attendance_btn.addEventListener("click", function () {
     window.location.href = "tournament_attendance.html";
   });
+}
+
+/* ==========================================================
+   Hamburger menu / sidebar
+   ========================================================== */
+const menuToggle = document.getElementById('menu-toggle');
+const menuClose = document.getElementById('menu-close');
+const siteNav = document.getElementById('site-nav');
+const navBackdrop = document.getElementById('nav-backdrop');
+
+function setMenu(open) {
+    siteNav.classList.toggle('open', open);
+    navBackdrop.classList.toggle('open', open);
+    menuToggle.setAttribute('aria-expanded', open);
+    document.body.style.overflow = open ? 'hidden' : '';
+    if (open) menuClose.focus();
+    else menuToggle.focus();
+}
+
+if (menuToggle && siteNav && navBackdrop) {
+    menuToggle.addEventListener('click', () => setMenu(true));
+    menuClose.addEventListener('click', () => setMenu(false));
+    navBackdrop.addEventListener('click', () => setMenu(false));
+
+    // Close after picking an option (the buttons' own handlers still run)
+    siteNav.addEventListener('click', (e) => {
+        if (e.target.closest('.nav-item')) setMenu(false);
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && siteNav.classList.contains('open')) setMenu(false);
+    });
 }

@@ -601,3 +601,35 @@ if (statistics) {
         window.location.href = 'statistics.html';
     });
 }
+
+/* ==========================================================
+   Hamburger menu / sidebar
+   ========================================================== */
+const menuToggle = document.getElementById('menu-toggle');
+const menuClose = document.getElementById('menu-close');
+const siteNav = document.getElementById('site-nav');
+const navBackdrop = document.getElementById('nav-backdrop');
+
+function setMenu(open) {
+    siteNav.classList.toggle('open', open);
+    navBackdrop.classList.toggle('open', open);
+    menuToggle.setAttribute('aria-expanded', open);
+    document.body.style.overflow = open ? 'hidden' : '';
+    if (open) menuClose.focus();
+    else menuToggle.focus();
+}
+
+if (menuToggle && siteNav && navBackdrop) {
+    menuToggle.addEventListener('click', () => setMenu(true));
+    menuClose.addEventListener('click', () => setMenu(false));
+    navBackdrop.addEventListener('click', () => setMenu(false));
+
+    // Close after picking an option (the buttons' own handlers still run)
+    siteNav.addEventListener('click', (e) => {
+        if (e.target.closest('.nav-item')) setMenu(false);
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && siteNav.classList.contains('open')) setMenu(false);
+    });
+}

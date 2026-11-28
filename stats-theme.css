@@ -1,0 +1,234 @@
+/* stats-theme.css — load AFTER style.css */
+:root {
+  --maroon: #9D2235;
+  --maroon-dark: #7a1a29;
+  --gold: #EAAA00;
+  --ink: #1f2330;
+  --muted: #6b7080;
+  --line: #e6e3e4;
+  --card: #ffffff;
+  --radius: 12px;
+  --shadow: 0 1px 2px rgba(20, 10, 15, 0.06), 0 6px 20px rgba(20, 10, 15, 0.06);
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.header-bar {
+  background: linear-gradient(135deg, var(--maroon), var(--maroon-dark));
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+}
+.header-bar h1 { font-weight: 300; letter-spacing: 0.02em; }
+
+/* ---------- Layout ---------- */
+.statistics-container {
+  max-width: 1200px;
+  font-family: inherit;
+  margin: 1rem auto 3rem;
+}
+
+.statistics-container section {
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  margin-bottom: 1.5rem;
+}
+
+.statistics-container h2 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  text-align: left;
+  margin: 0 0 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 2px solid var(--gold);
+  display: inline-block;
+}
+
+#vis svg,
+#attendance-vis svg,
+#tournament-attendance-vis svg,
+#comparison-vis svg {
+  border: none;
+  margin: 1rem 0;
+  max-width: 100%;
+  height: auto;
+}
+
+/* ---------- Tabs (segmented control) ---------- */
+.tabs {
+  display: flex;
+  align-self: center;
+  width: fit-content;
+  gap: 4px;
+  padding: 4px;
+  margin: 1.25rem 0 0.5rem;
+  background: #ebe7e8;
+  border-radius: 999px;
+}
+.tab {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 400;
+  padding: 0.5rem 1.5rem;
+  border-radius: 999px;
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.tab:hover { color: var(--ink); }
+.tab.active {
+  background: var(--maroon);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(157, 34, 53, 0.35);
+}
+
+/* ---------- Dropdowns ---------- */
+.control {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 1rem 1rem 0;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.statistics-container select {
+  appearance: none;
+  -webkit-appearance: none;
+  font-family: inherit;
+  font-size: 0.9rem;
+  color: var(--ink);
+  min-width: 11rem;
+  padding: 0.55rem 2.4rem 0.55rem 0.9rem;
+  border: 1px solid #d7d2d4;
+  border-radius: 10px;
+  background-color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%239D2235' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.9rem center;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.statistics-container select:hover { border-color: var(--maroon); }
+.statistics-container select:focus {
+  outline: none;
+  border-color: var(--maroon);
+  box-shadow: 0 0 0 3px rgba(157, 34, 53, 0.18);
+}
+
+/* ---------- Time range panel + sliders ---------- */
+details {
+  width: 100%;
+  max-width: 24rem;
+  margin: 0 auto 1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fbfafa;
+  overflow: hidden;
+}
+details summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.7rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 400;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  user-select: none;
+}
+details summary::-webkit-details-marker { display: none; }
+details summary::after {
+  content: "";
+  width: 8px; height: 8px;
+  border-right: 2px solid var(--maroon);
+  border-bottom: 2px solid var(--maroon);
+  transform: rotate(45deg);
+  transition: transform 0.2s;
+  margin-left: 1rem;
+}
+details[open] summary::after { transform: rotate(-135deg); }
+details[open] summary { border-bottom: 1px solid var(--line); }
+details > label {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+#timeLabel { color: var(--maroon); font-weight: 600; margin-left: 0.25rem; }
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ecd5d9, #e8dfe0);
+  outline: none;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--maroon);
+  border: 3px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--maroon);
+  border: 3px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.12); }
+input[type="range"]:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px rgba(157, 34, 53, 0.25);
+}
+
+/* d3-simple-slider (if statistics.js uses it) */
+.slider .track,
+.slider .track-inset { stroke-linecap: round; }
+.slider .track { stroke: #e8dfe0; stroke-width: 6; }
+.slider .track-inset { stroke: #ecd5d9; stroke-width: 6; }
+.slider .track-overlay { stroke-width: 24; }
+.slider .handle { fill: var(--maroon); stroke: #fff; stroke-width: 3; }
+.slider text { font-family: inherit; fill: var(--muted); }
+
+/* ---------- Side-by-side pairing charts ---------- */
+.pairing-row,
+#attendance-tab:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  align-items: start;
+}
+.attendance-row { display: contents; } /* works with or without the wrapper div */
+#comparison-section { grid-column: 1 / -1; }
+#attendance-tab > section,
+.attendance-row > section,
+.pairing-row .pairing-chart { margin: 0; overflow-x: auto; }
+.pairing-row .pairing-chart svg { max-width: 100%; height: auto; }
+
+@media (max-width: 700px) {
+  #attendance-tab:not([hidden]),
+  .pairing-row { grid-template-columns: 1fr; }
+}
+
+/* ---------- Novice/varsity cards ---------- */
+.novice-pairing {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fbfafa;
+}

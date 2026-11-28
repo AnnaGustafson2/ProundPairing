@@ -9,19 +9,38 @@
     />
     <title>MDS Statistics</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="stats-theme.css" />
   </head>
 
   <body>
     <header>
       <section class="header-bar">
+        <button
+          id="menu-toggle"
+          class="menu-toggle"
+          aria-label="Open menu"
+          aria-expanded="false"
+          aria-controls="site-nav"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
         <h1>MDS Statistics</h1>
       </section>
-    </header>
 
-    <div id="utility-buttons">
-      <button class="gold-button" id="pround-pairing">Pround Pairing</button>
-      <button class="gold-button" id="tournament-attendance">Tournament Attendance</button>
-    </div>
+      <nav id="site-nav" class="site-nav" aria-label="Main menu">
+        <div class="site-nav-header">
+          <span class="site-nav-title">Menu</span>
+          <button type="button" id="menu-close" class="menu-close" aria-label="Close menu">&times;</button>
+        </div>
+        <ul class="site-nav-list">
+          <li><button type="button" class="nav-item" id="pround-pairing">Pround Pairing</button></li>
+          <li><button type="button" class="nav-item" id="tournament-attendance">Tournament Attendance</button></li>
+        </ul>
+      </nav>
+      <div id="nav-backdrop" class="nav-backdrop"></div>
+    </header>
 
     <div id="tooltip" style="display: none"></div>
 
@@ -33,10 +52,12 @@
       <div id="attendance-tab" class="tab-panel">
         <section id="attendance-section">
           <h2>Attendance</h2>
-          <label for="attendance-colorBy">
-            Color by
-            <select id="attendance-colorBy"></select>
-          </label>
+          <div>
+            <label class="control" for="attendance-colorBy">
+              Color by
+              <select id="attendance-colorBy"></select>
+            </label>
+          </div>
           <div id="attendance-legend"></div>
           <div id="attendance-vis"></div>
           <div id="attendance-stats"></div>
@@ -44,10 +65,12 @@
 
         <section id="tournament-attendance-section">
           <h2>Tournament Attendance</h2>
-          <label for="tournament-attendance-colorBy">
-            Color by
-            <select id="tournament-attendance-colorBy"></select>
-          </label>
+          <div>
+            <label class="control" for="tournament-attendance-colorBy">
+              Color by
+              <select id="tournament-attendance-colorBy"></select>
+            </label>
+          </div>
           <div id="tournament-attendance-legend"></div>
           <div id="tournament-attendance-vis"></div>
           <div id="tournament-attendance-stats"></div>
@@ -63,33 +86,37 @@
       <div id="pairings-tab" class="tab-panel" hidden>
         <section id="tournament-section">
           <h2>Tournament Pairings</h2>
-          <label for="colorBy"
-            >Color by
-            <select id="colorBy"></select
-          ></label>
+          <div>
+            <label class="control" for="colorBy">
+              Color by
+              <select id="colorBy"></select>
+            </label>
+          </div>
           <details>
             <summary>Time: <span id="timeLabel"></span></summary>
-            <label for="startRange"
-              >Start <input type="range" id="startRange"
-            /></label>
-            <label for="endRange"
-              >End <input type="range" id="endRange"
-            /></label>
+            <label for="startRange">
+              Start <input type="range" id="startRange" />
+            </label>
+            <label for="endRange">
+              End <input type="range" id="endRange" />
+            </label>
           </details>
           <div id="legend"></div>
           <div id="vis"></div>
           <div id="stats"></div>
         </section>
 
-        <section class="pairing-chart">
-          <h2>Novice Pairings with Varsity</h2>
-          <div id="novice-pairings-vis"></div>
-        </section>
+        <div class="pairing-row">
+          <section class="pairing-chart">
+            <h2>Novice Pairings with Varsity</h2>
+            <div id="novice-pairings-vis"></div>
+          </section>
 
-        <section class="pairing-chart">
-          <h2>Varsity Pairings with Novices</h2>
-          <div id="varsity-pairings-vis"></div>
-        </section>
+          <section class="pairing-chart">
+            <h2>Varsity Pairings with Novices</h2>
+            <div id="varsity-pairings-vis"></div>
+          </section>
+        </div>
       </div>
     </main>
 

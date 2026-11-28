@@ -8,18 +8,31 @@
         <link rel="stylesheet" href="style.css">
     </head>
     <body>
-        <header>
+       <header>
             <section class="header-bar">
+                <button id="menu-toggle" class="menu-toggle" aria-label="Open menu"
+                        aria-expanded="false" aria-controls="site-nav">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
                 <h1>MDS Pround Pairing</h1>
             </section>
-        </header>
 
-        <div id="utility-buttons">
-            <button class="gold-button" id="populate-add">Populate from Form</button>
-            <button class="gold-button" id="save-attendance">Save Attendance</button>
-            <button class="gold-button" id="tournament-attendance">Tournament Attendance</button>
-            <button class="gold-button" id="statistics">Statistics</button>
-        </div>
+            <nav id="site-nav" class="site-nav" aria-label="Main menu">
+                <div class="site-nav-header">
+                    <span class="site-nav-title">Menu</span>
+                    <button type="button" id="menu-close" class="menu-close" aria-label="Close menu">&times;</button>
+                </div>
+                <ul class="site-nav-list">
+                    <li><button type="button" class="nav-item" id="populate-add">Populate from Form</button></li>
+                    <li><button type="button" class="nav-item" id="save-attendance">Save Attendance</button></li>
+                    <li><button type="button" class="nav-item" id="tournament-attendance">Tournament Attendance</button></li>
+                    <li><button type="button" class="nav-item" id="statistics">Statistics</button></li>
+                </ul>
+            </nav>
+            <div id="nav-backdrop" class="nav-backdrop"></div>
+        </header>
 
         <section id="session-container">
             <select id="practice-select"></select>
