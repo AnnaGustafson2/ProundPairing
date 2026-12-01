@@ -832,17 +832,6 @@ function createVis(data, { mount = "#vis", noun = "Tournaments" } = {}) {
   update();
 }
 
-const highlightedNames = new Set([
-  "Amudhan Gandhi",
-  "Juha Park",
-  "Nico Solano",
-  "Riley Crane",
-  "Madison Hull",
-  "Suhail Al Eryani",
-  "Bowen Yan",
-  "Joseph Garrison",
-]);
-
 function createPairingCharts(data, attendanceData) {
   // Sized for a half-width column, so text and dots render near 1:1
   const width = 620;
