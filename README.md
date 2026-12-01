@@ -232,14 +232,6 @@ This project is designed for local use by a single team, and a few things are de
 
 The interface was wireframed in Figma before implementation.
 
-## Images
-![Main Attendance Screen](./ProundPairingMainScreen.png)
-![Tournament Entry Screen](./ProundPairingTournamentEntry.png)
-![Attendance Graph](./ProundPairingDumbellChart.png)
-![Partnership Graph](./ProundPairingForceGraph.png)
-
----
-
 ## Author
 
 **Anna Gustafson** · [LinkedIn](https://linkedin.com/in/anna-gustafson-93127a303) · [GitHub](https://github.com/AnnaGustafson2)
