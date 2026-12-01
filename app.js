@@ -7,11 +7,9 @@ const memberInputBox = document.getElementById('member-names');
 const currentNameEl = document.getElementById('current-name');
 
 const neutralAdd = document.getElementById('neutral-add');
-const govAdd = document.getElementById('gov-add');
-const oppAdd = document.getElementById('opp-add');
 const judgeAdd = document.getElementById('judge-add');
 const noPrefAdd = document.getElementById('no-pref-add');
-const addButtons = [neutralAdd, govAdd, oppAdd, judgeAdd, noPrefAdd];
+const addButtons = [neutralAdd, judgeAdd, noPrefAdd];
 
 const participantsContainer = document.querySelector('.participants-container');
 const roundContainer = document.querySelector('.rounds-container');
@@ -86,8 +84,6 @@ if (memberInputBox) {
    ========================================================== */
 const hoverConfigs = [
     { element: neutralAdd, color: '#DDABDD' },
-    { element: govAdd,     color: '#89CFF0' },
-    { element: oppAdd,     color: '#FC968C' },
     { element: judgeAdd,   color: '#AFD9AE' },
     { element: noPrefAdd,  color: '#F2D4A3' },
 ];
@@ -155,8 +151,6 @@ function getDebaterName() {
 
 [
     [neutralAdd, 'neutral-debater'],
-    [govAdd,     'gov-debater'],
-    [oppAdd,     'opp-debater'],
     [judgeAdd,   'judge-debater'],
     [noPrefAdd,  'no-pref-debater'],
 ].forEach(([button, tag]) => {
@@ -235,7 +229,6 @@ if (roundContainer) {
         }
 
         zone.appendChild(draggedItem);
-        syncChipToZone(draggedItem, zone);
     });
 }
 
@@ -612,5 +605,21 @@ if (menuToggle && siteNav && navBackdrop) {
 
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && siteNav.classList.contains('open')) setMenu(false);
+    });
+}
+
+if (participantsContainer) {
+    participantsContainer.addEventListener('dragover', (e) => {
+        e.preventDefault();
+    });
+
+    participantsContainer.addEventListener('drop', (e) => {
+        e.preventDefault();
+
+        const draggedItem = document.querySelector('.draggable-debater.dragging');
+        if (!draggedItem) return;
+
+        // appendChild moves the chip and puts it at the end of the pool
+        participantsContainer.appendChild(draggedItem);
     });
 }

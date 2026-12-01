@@ -34,6 +34,7 @@
                     <button type="button" id="menu-close" class="menu-close" aria-label="Close menu">&times;</button>
                 </div>
                 <ul class="site-nav-list">
+                    <li><button type="button" class="nav-item" id="save-tournament">Save Tournament</button></li>
                     <li><button type="button" class="nav-item" id="pround-pairing">Pround Pairing</button></li>
                     <li><button type="button" class="nav-item" id="statistics">Statistics</button></li>
                 </ul>
@@ -75,11 +76,9 @@
       <div id="add-buttons-container">
         <div id="add-row-one">
           <button class="gold-button grey" id="debater-add">Add as Debater</button>
-          <button class="gold-button grey" id="judge-add">Add as Judge</button>
         </div>
         <div id="add-row-two">
-          <button class="gold-button grey" id="attendee-add">Add Attendee</button>
-          <button class="gold-button grey" id="clear-member">Clear</button>
+          <button class="gold-button grey" id="judge-add">Add as Judge</button>
         </div>
       </div>
     </section>
@@ -90,8 +89,7 @@
       <h3>Drag debaters into teams below to form pairs</h3>
       <section class="participants-container" id="tournament-participants"></section>
 
-      <h2>Tournament Pairings (Teams)</h2>
-      <h3>Drop 1 or 2 debaters into each team slot</h3>
+      <h2>Tournament Pairings</h2>
       <section class="teams-container" id="tournament-teams">
         <div class="team-card">
           <div class="team-card-header">
@@ -99,8 +97,8 @@
             <button type="button" class="delete-team-button" aria-label="Remove Team">x</button>
           </div>
           <div class="team-card-slots">
-            <div class="debater-landing-zone" data-placeholder="Partner 1"></div>
-            <div class="debater-landing-zone" data-placeholder="Partner 2"></div>
+            <div class="debater-landing-zone"></div>
+            <div class="debater-landing-zone"></div>
           </div>
         </div>
       </section>

@@ -59,7 +59,14 @@ public class App {
                 return;
             }
 
-            String sql = "SELECT name FROM members WHERE name LIKE ? ORDER BY name LIMIT 5";
+            String sql = "SELECT m.name " +
+                        "FROM members m " +
+                        "LEFT JOIN attendance a ON m.id = a.member_id " +
+                        "WHERE m.name LIKE ? " +
+                        "GROUP BY m.id, m.name " +
+                        "ORDER BY COUNT(a.member_id) DESC, m.name ASC " +
+                        "LIMIT 5";
+
             List<String> matches = new ArrayList<>();
             try (Connection conn = Database.connect();
                  PreparedStatement ps = conn.prepareStatement(sql)) {

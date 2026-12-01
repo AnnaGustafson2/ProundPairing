@@ -55,6 +55,16 @@ function populateTournamentData(data) {
     participantsContainer.innerHTML = '';
     teamsContainer.innerHTML = '';
 
+    // Works whether the server returns a `judges` list of names,
+    // or a role / isJudge flag on each attendee
+    const judgeNames = new Set(
+        data.judges ||
+        (data.attendees || [])
+            .filter((a) => a.role === 'judge' || a.isJudge)
+            .map((a) => a.name)
+    );
+    const chipTag = (name) => (judgeNames.has(name) ? 'judge-debater' : 'neutral-debater');
+
     const pairedMembers = new Set();
 
     // Rebuild teams from pairs
@@ -64,12 +74,12 @@ function populateTournamentData(data) {
             const slots = teamCard.querySelectorAll('.debater-landing-zone');
 
             if (p.partner1 && p.partner1.name) {
-                slots[0].appendChild(createDebaterChip('neutral-debater', p.partner1.name, 'Debater'));
+                slots[0].appendChild(createDebaterChip(chipTag(p.partner1.name), p.partner1.name));
                 pairedMembers.add(p.partner1.name);
             }
 
             if (p.partner2 && p.partner2.name) {
-                slots[1].appendChild(createDebaterChip('neutral-debater', p.partner2.name, 'Debater'));
+                slots[1].appendChild(createDebaterChip(chipTag(p.partner2.name), p.partner2.name));
                 pairedMembers.add(p.partner2.name);
             }
 
@@ -83,7 +93,7 @@ function populateTournamentData(data) {
     if (data.attendees) {
         data.attendees.forEach((m) => {
             if (!pairedMembers.has(m.name)) {
-                participantsContainer.appendChild(createDebaterChip('no-pref-debater', m.name, 'Attendee'));
+                participantsContainer.appendChild(createDebaterChip('judge-debater', m.name));
             }
         });
     }
@@ -135,13 +145,10 @@ let searchRequestId = 0;
 
 const debaterAdd = document.getElementById('debater-add');
 const judgeAdd = document.getElementById('judge-add');
-const attendeeAdd = document.getElementById('attendee-add');
-const clearMemberBtn = document.getElementById('clear-member');
 
 function setAddButtonsOpacity(opacity) {
     if (debaterAdd) debaterAdd.style.opacity = opacity;
     if (judgeAdd) judgeAdd.style.opacity = opacity;
-    if (attendeeAdd) attendeeAdd.style.opacity = opacity;
 }
 
 if (memberInputBox) {
@@ -183,16 +190,11 @@ function clearNameInput() {
     setAddButtonsOpacity('0.65');
 }
 
-if (clearMemberBtn) {
-    clearMemberBtn.addEventListener('click', clearNameInput);
-}
-
 /* The following handles the Add Button(s) */
 
 const hoverConfigs = [
   { element: debaterAdd,   color: "#DDABDD" },
   { element: judgeAdd,     color: "#AFD9AE" },
-  { element: attendeeAdd,  color: "#F2D4A3" },
 ];
 
 hoverConfigs.forEach(config => {
@@ -221,7 +223,7 @@ function isAlreadyAdded(name) {
     return false;
 }
 
-function createDebaterChip(tag, current_member_name, roleLabel) {
+function createDebaterChip(tag, current_member_name) {
     const newDebater = document.createElement('div');
     newDebater.classList.add('draggable-debater', tag);
     newDebater.setAttribute('draggable', 'true');
@@ -230,13 +232,6 @@ function createDebaterChip(tag, current_member_name, roleLabel) {
     const name = document.createElement('span');
     name.textContent = current_member_name;
     newDebater.appendChild(name);
-
-    if (roleLabel) {
-        const roleTag = document.createElement('span');
-        roleTag.classList.add('debater-tag');
-        roleTag.textContent = `(${roleLabel})`;
-        newDebater.appendChild(roleTag);
-    }
 
     const deleteButton = document.createElement('button');
     deleteButton.type = 'button';
@@ -255,14 +250,14 @@ function createDebaterChip(tag, current_member_name, roleLabel) {
     return newDebater;
 }
 
-function addDebater(tag, current_member_name, roleLabel) {
+function addDebater(tag, current_member_name) {
     if (isAlreadyAdded(current_member_name)) {
         alert(`${current_member_name} has already been added to this tournament.`);
         clearNameInput();
         return;
     }
 
-    participantsContainer.appendChild(createDebaterChip(tag, current_member_name, roleLabel));
+    participantsContainer.appendChild(createDebaterChip(tag, current_member_name));
 
     clearNameInput();
     updateAttendeeCount();
@@ -301,16 +296,6 @@ if (judgeAdd) {
         const current_member_name = getDebaterName();
         if (current_member_name != null) {
             addDebater('judge-debater', current_member_name, 'Judge');
-        }
-        currentNameEl.style.backgroundColor = "";
-    });
-}
-
-if (attendeeAdd) {
-    attendeeAdd.addEventListener('click', () => {
-        const current_member_name = getDebaterName();
-        if (current_member_name != null) {
-            addDebater('no-pref-debater', current_member_name, 'Attendee');
         }
         currentNameEl.style.backgroundColor = "";
     });
@@ -457,12 +442,10 @@ function createTeamCard(teamNumber) {
 
     const slotOne = document.createElement('div');
     slotOne.classList.add('debater-landing-zone');
-    slotOne.setAttribute('data-placeholder', 'Partner 1');
     slotsContainer.appendChild(slotOne);
 
     const slotTwo = document.createElement('div');
     slotTwo.classList.add('debater-landing-zone');
-    slotTwo.setAttribute('data-placeholder', 'Partner 2');
     slotsContainer.appendChild(slotTwo);
 
     newTeam.appendChild(slotsContainer);
@@ -510,11 +493,15 @@ if (saveTournament) {
 
         // Gather attendees
         let attendees = [];
+        let judges = [];
         const debaters = document.querySelectorAll('.draggable-debater');
         for (const debater of debaters) {
             const name = debater.dataset.name;
             if (name && !attendees.includes(name)) {
                 attendees.push(name);
+                if (debater.classList.contains('judge-debater')) {
+                    judges.push(name);
+                }
             }
         }
 
@@ -554,13 +541,14 @@ if (saveTournament) {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    id: currentTournamentId,
-                    name: tournamentName,
-                    date: tournamentDate,
-                    description: description,
-                    attendees: attendees,
-                    pairs: pairs
-                })
+                id: currentTournamentId,
+                name: tournamentName,
+                date: tournamentDate,
+                description: description,
+                attendees: attendees,
+                judges: judges,
+                pairs: pairs
+            })
             });
 
             const data = await res.json();
